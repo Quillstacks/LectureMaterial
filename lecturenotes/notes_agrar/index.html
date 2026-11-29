@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agro Artificial Intelligence</title>
+
+<!--
+  Agro Artificial Intelligence -- Integrationsseminar.
+
+  THIS FILE IS THE ENGINE. The slides are in deck.js, one call per slide;
+  change a slide there, not here.
+
+  A PORT OF THE TUFTEDARK BEAMER DECK, not a new design. The geometry below is
+  the retired LaTeX deck's geometry in millimetres times ten: the page is
+  160x90mm, so the stage is 1600x900 units. The strip is 0.6 of the page, the
+  ladder sits 3.5mm clear of it, the gutter is 7mm, the QR is 9mm square inset
+  9mm and 13mm.
+
+  WHY HTML AT ALL. The clips. A PDF can only animate through JavaScript that
+  Chrome, Preview and the VS Code viewer all refuse to run, so the GIFs were
+  never going to move on Mark's machine. Here a clip is a <video> and it plays
+  everywhere, including on a student's phone. It is also much smaller: the
+  sheep clip was 966KB as MP4 against 7.1MB as the GIF, for twice the duration
+  and nearly twice the resolution.
+
+  PDF IS STILL A GIVEN. The print stylesheet lays every slide out as one
+  160x90mm page; see README.md for the one headless-Chrome command. Clips
+  flatten to their poster frame, which is what a handout should do anyway.
+
+  FONTS. Source Sans 3 is the web cut of the Source Sans Pro the beamer theme
+  loads, so the type matches rather than approximates.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+<style>
+/* ---- the palette, lifted from beamerthemetuftedark.sty ---------------- */
+:root{
+  --page:#050505;      /* darkest, the page behind the card            */
+  --card:#16171B;      /* the elevated content card                   */
+  --fg:#F2F2F2;        /* primary text                                */
+  --dim:#9A9A9A;       /* dimmed grey                                 */
+  --rule:#666666;      /* hairline rules, tuftedark gray 0.40         */
+  --red:#E2001A;       /* DHBWred, HKS 14, the single accent          */
+  --ph:#2A2B2F;        /* placeholder strip, stands in for a picture  */
+
+  /* geometry, in stage units = mm x 10 */
+  --strip:960px;       /* 0.6 of 1600                                 */
+  --ladder-x:995px;    /* strip + 3.5mm                               */
+  --gutter:70px;       /* 7mm off the strip                           */
+  --edge:70px;         /* 7mm page margin on the right                */
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--page);overflow:hidden}
+body{font-family:"Source Sans 3",system-ui,-apple-system,sans-serif;color:var(--fg)}
+
+/* The stage is a fixed 1600x900 coordinate space, scaled to fit whatever the
+   window is. Everything inside can then be written in the LaTeX deck's own
+   millimetre-derived units and stay faithful at any size.
+
+   Centring is done by fit(), not by the stylesheet. place-items:center looks
+   like the obvious way and is wrong here: a grid item larger than its area is
+   aligned as if it were start-aligned, so the 1600x900 stage sat at 0,0 while
+   transform-origin:center scaled it about the point 800,450. In a 900x700 pane
+   the slide started 350px in and ran off both edges. Origin 0,0 plus an
+   explicit translate has no such case. */
+#fit{position:fixed;inset:0;overflow:hidden}
+#stage{width:1600px;height:900px;position:absolute;left:0;top:0;
+       transform-origin:0 0;
+       background:var(--card);overflow:hidden}
+
+.slide{position:absolute;inset:0;display:none}
+.slide.on{display:block}
+
+/* ---- the image strip -------------------------------------------------- */
+.strip{position:absolute;left:0;top:0;width:var(--strip);height:900px;
+       overflow:hidden;background:var(--ph)}
+.strip video,.strip img,.strip svg{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---- the core slide: a regression sketch in the strip ------------------ */
+/* Four stages, every time the slide is shown: the known points come in; the
+   quadratic is fitted through them, the residuals it minimises drawn as
+   dashed stalks; the points and residuals leave, only the learned curve
+   stays; one new x arrives in red and its ŷ is read off. A slide toggles
+   display:none to block, which restarts CSS animations, so going back to the
+   slide replays the build. In the build the base style of the points is
+   hidden and the animation only shows them in passing, so print, which
+   switches animations off, gets the end state: curve and prediction. The
+   still plot (still:true) keeps its points, they are the farm's own data. */
+.plot .ax{stroke:var(--rule);stroke-width:3;fill:none;stroke-linecap:round}
+.plot .pt{fill:var(--dim);transform-box:fill-box;transform-origin:center}
+.plot .res{stroke:var(--dim);stroke-width:2.5;stroke-dasharray:7 7;fill:none;opacity:0}
+.plot .fit{stroke:var(--fg);stroke-width:4;fill:none;stroke-linecap:round}
+.plot .q{stroke:var(--red);stroke-width:2;stroke-dasharray:7 6;fill:none}
+.plot .qp{fill:var(--red)}
+.plot text{font-family:"Source Sans 3",system-ui,sans-serif;font-size:32px;fill:var(--dim)}
+.plot .m,.plot .mr{font-family:Pagella,Palatino,serif;font-style:italic;font-size:42px}
+.plot .m{fill:var(--fg)}
+.plot .mr{fill:var(--red)}
+.plot.build .pt{opacity:0}
+/* timeline, about ten seconds: points pop in one by one (0 to 1.7 s), the
+   curve draws (2 to 4.4 s), stalks show (3 to 7.2 s), points leave (6.8 to
+   8.7 s), the red prediction fades in (8.8 s) */
+.slide.on .plot.build .pt{animation:ptlife 7.6s ease both;animation-delay:calc(var(--k) * 220ms)}
+.slide.on .plot.build .fit{stroke-dasharray:1;animation:draw 2.4s ease-in-out 2s both}
+.slide.on .plot.build .res{animation:reslife 4.2s ease 3s both}
+.slide.on .plot.build .fl{animation:fade .8s ease 4.2s both}
+.slide.on .plot.build .qg{animation:fade 1s ease 8.8s both}
+@keyframes ptlife{0%{opacity:0;transform:scale(.2)} 8%{opacity:1;transform:none}
+                  89%{opacity:1} 100%{opacity:0}}
+@keyframes reslife{0%{opacity:0} 20%{opacity:1} 70%{opacity:1} 100%{opacity:0}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes fade{from{opacity:0}}
+/* Maths is set like the beamer decks set it: mathpazo, so Palatino, here its
+   free twin TeX Gyre Pagella, two files in fonts/. Variables italic, digits,
+   Greek capitals, operator names and brackets upright, thin spaces around
+   relations and binary operators, display equations centred like \[ \]. */
+@font-face{font-family:Pagella;src:url(fonts/texgyrepagella-regular.otf);font-style:normal}
+@font-face{font-family:Pagella;src:url(fonts/texgyrepagella-italic.otf);font-style:italic}
+.eq,.math{font-family:Pagella,Palatino,"Palatino Linotype",serif;font-style:italic}
+/* Palatino is sturdy and light on dark reads heavier still, so the display
+   maths is thinned: an outline in the card colour eats into every stroke
+   (in em, restated for the small parts below), and macOS stem darkening
+   is off. Works on screen and in the PDF. */
+.eq{-webkit-text-stroke:.012em var(--card);-webkit-font-smoothing:antialiased}
+/* an em width is resolved once and inherited as px, so restate it where the
+   type gets smaller, or subscripts would erode twice as fast */
+.eq sub,.eq sup,.eq .lo,.eq .hi,.eq .sym{-webkit-text-stroke-width:.012em}
+/* same size as the cap text it follows */
+.eq{font-size:28px;color:var(--fg);margin-top:26px;line-height:1.3}
+/* the lines of a list align on their first =, like align*: left side flush
+   right, = and right side flush left, the block centred in the column */
+.eq{display:grid;grid-template-columns:max-content max-content;justify-content:center;
+    align-items:baseline;row-gap:16px}
+.eq .l{text-align:right}
+.eq .w{grid-column:1 / -1;text-align:center}
+.eq sub,.eq sup,.math sub,.math sup{font-size:.62em;line-height:0}
+.eq sub,.math sub{vertical-align:-.25em}
+.eq sup,.math sup{vertical-align:.5em}
+.eq .up,.math .up{font-style:normal}
+.eq .rel,.math .rel{font-style:normal;margin:0 .28em}
+.eq .bin,.math .bin{font-style:normal;margin:0 .22em}
+.eq .txt,.math .txt{font-family:"Source Sans 3",system-ui,sans-serif;font-style:normal}
+.eq .red{color:var(--red)}
+.eq .sp,.math .sp{display:inline-block;width:.17em}
+.eq .qd{display:inline-block;width:1em}
+/* a big operator or an operator name with its limit underneath, \sum_i */
+.eq .lim{display:inline-block;position:relative;vertical-align:baseline;margin:0 .12em}
+/* after = TeX puts only the relation's space before an operator */
+.eq .rel + .lim{margin-left:0}
+.eq .lim .sym,.eq .lim .op{font-style:normal;display:inline-block;line-height:1}
+.eq .lim .sym{font-size:1.4em}
+.eq .lim .lo,.eq .lim .hi{position:absolute;left:50%;transform:translateX(-50%);
+                          font-size:.6em;line-height:1;white-space:nowrap}
+.eq .lim .lo{top:100%;margin-top:.05em}
+.eq .lim .hi{bottom:100%;margin-bottom:.05em}
+.eq > :has(.lo){padding-bottom:.55em}
+.eq > :has(.hi){padding-top:.55em}
+/* inline, limits sit beside the operator as TeX sets them in text */
+.math .lim .sym,.math .lim .op{font-style:normal}
+.math .lim .sym{font-size:1.2em}
+.math .lim .lo,.math .lim .hi{font-size:.62em;line-height:0}
+.math .lim .lo{vertical-align:-.25em}
+.math .lim .hi{vertical-align:.5em}
+/* \frac{a}{b} */
+.eq .frac,.math .frac{display:inline-flex;flex-direction:column;align-items:center;
+                      vertical-align:middle;line-height:1.15;margin:0 .15em}
+.eq .frac > span + span{border-top:2px solid currentColor;padding-top:.08em}
+.math .frac{font-size:.8em}
+.math .frac > span + span{border-top:1.5px solid currentColor}
+/* ---- the text column -------------------------------------------------- */
+.col{position:absolute;top:90px;left:calc(var(--strip) + var(--gutter));
+     width:calc(1600px - var(--strip) - var(--gutter) - var(--edge))}
+.scale{font-size:32px;color:var(--dim);line-height:1.1}
+.title{font-size:54px;font-weight:700;line-height:1.05;margin-top:5px}
+.sub{font-size:32px;font-weight:600;color:var(--red);line-height:1.2;margin-top:8px}
+.hr{height:1px;background:var(--rule);margin-top:13px}
+/* The cap is the beamer theme's tdmargin note: dim, ragged right, one
+   paragraph per list entry with a medskip between them, an empty entry for a
+   wider gap, **word** for the white lead-in and *word* for the one red word
+   (\alertbf), which should name something seen in the picture. */
+.cap{font-size:28px;color:var(--dim);line-height:1.3;margin-top:18px}
+.cap p{margin:0}
+.cap p + p{margin-top:14px}
+.cap p.gap{height:14px}
+.cap b{color:var(--fg);font-weight:600}
+.cap .red{color:var(--red);font-weight:600}
+/* Source line. Fixed above the footer so it does not move with the text above it. */
+.credit{position:absolute;left:calc(var(--strip) + var(--gutter));bottom:128px;
+        width:calc(1600px - var(--strip) - var(--gutter) - var(--edge));
+        font-size:19px;line-height:1.3;color:var(--dim)}
+
+/* ---- the ladder ------------------------------------------------------- */
+/* The progress bar turned on its side and run down the gutter: how far the
+   red has reached is how far up the scale the seminar has climbed. It is in
+   the gutter rather than on the page edge because in the PDF the animation
+   annotations covered anything drawn inside the strip, and keeping both
+   builds identical is worth more than the extra 3.5mm. */
+.ladder{position:absolute;left:var(--ladder-x);top:100px;width:3px;height:640px;
+        background:rgba(255,255,255,.28)}
+.ladder i{position:absolute;left:0;top:0;width:3px;background:var(--red);
+          height:0;transition:height .25s ease}
+
+/* ---- footer, watermark, QR, sources ----------------------------------- */
+/* The footer is an opaque band, not text floating on the picture. beamer's
+   footline is a colorbox 6mm high with 5mm depth sitting on the page colour,
+   so the strip runs under it and the text always has its own ground. Without
+   the band the name lands on whatever the clip happens to be showing. */
+.foot{position:absolute;left:0;right:0;bottom:0;height:110px;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 60px;font-size:25px;color:var(--dim);background:var(--page)}
+.wm{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(90deg);
+    transform-origin:right center;white-space:nowrap;font-size:22px;
+    color:#3A3B3F;font-style:italic;pointer-events:none}
+.qr{position:absolute;right:90px;bottom:130px;width:90px;height:90px;
+    display:grid;place-items:center}
+.qr canvas,.qr img{width:90px;height:90px;image-rendering:pixelated;
+                   filter:invert(1)}
+.qr.ph{border:3px solid var(--dim);border-radius:6px;background:rgba(154,154,154,.12);
+       color:var(--dim);font:400 20px/1 ui-monospace,monospace}
+.qrlab{position:absolute;right:195px;bottom:150px;font:400 25px/1 ui-monospace,monospace;
+       color:var(--dim);text-align:right}
+
+/* ---- title and closing slides ----------------------------------------- */
+.plain{position:absolute;inset:0;display:grid;align-content:center;
+       padding:0 140px;background:var(--card)}
+.plain .big{font-size:76px;font-weight:700;line-height:1.08}
+.plain .kicker{font-size:30px;color:var(--dim);margin-bottom:14px}
+.plain .byline{font-size:30px;color:var(--dim);margin-top:40px}
+.redrule{width:160px;height:4px;background:var(--red);margin-bottom:28px}
+.plain .ask{font-size:34px;color:var(--dim);margin-top:30px;max-width:1100px;
+            line-height:1.4}
+
+/* ---- questions: three columns, one question each, full width ----------- */
+/* Full width, so no strip and no ladder: the ladder would run through the
+   middle column, and the climb has not started yet. Footer and watermark stay. */
+/* Each column is a subgrid over shared rows (label, question 1, question 2,
+   ...), so the second questions start at one height across all three
+   columns however many lines the first ones wrap to. */
+.qs{position:absolute;left:140px;right:140px;top:140px}
+.qs .title{margin-top:0}
+.qs .cols{display:grid;grid-template-columns:repeat(3,1fr);column-gap:70px;margin-top:80px}
+.qs .c{display:grid;grid-template-rows:subgrid;border-top:1px solid var(--rule);padding-top:22px}
+.qs .lab{font-size:30px;color:var(--dim)}
+.qs .q{font-size:40px;font-weight:600;line-height:1.18;margin-top:14px}
+.qs .q + .q{margin-top:28px;padding-top:28px;border-top:1px solid var(--rule)}
+
+/* ---- print: every slide becomes one 160x90mm page ---------------------- */
+/* This is why the ladder, the watermark and the footer are built INTO each
+   slide rather than once around the stage: in print every slide is its own
+   page, and furniture that lived on the stage would print once and then be
+   missing from every page after it. */
+/* The page is sized in the stage's own units rather than in millimetres, so
+   nothing is scaled on the way out and the export is pixel-exact. 1600x900px
+   at 96dpi is 423x238mm: an odd sheet size, but it is 16:9 to the pixel, which
+   is what a slide needs, and any printer scales it to the paper anyway.
+   Scaling by `zoom` instead was tried first and lost a fight with Chrome's own
+   print scaling: the slide came out at about half size, floating in white. */
+@page{size:1600px 900px;margin:0}
+@media print{
+  html,body{overflow:visible;background:#fff;height:auto}
+  #fit{position:static!important;display:block!important;place-items:initial}
+  /* !important on the transform, and it is not decoration. fit() sets an
+     INLINE transform:translate()scale() so the stage fits the window, an inline
+     style beats a stylesheet, and the export inherited the headless window's
+     scale: an 800x600 window gave scale(0.5) and every printed slide came out
+     at half size, centred in white. The printed deck must never be scaled or
+     offset by whatever the window happened to be. */
+  #stage{width:auto;height:auto;transform:none!important;
+         position:static!important;left:auto;top:auto;
+         overflow:visible;background:none}
+  .slide{display:block!important;position:relative;width:1600px;height:900px;
+         overflow:hidden;background:var(--card);
+         break-after:page;page-break-after:always;
+         -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .plot *{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+
+<script>
+/* The slides live in deck.js, one call per slide, the way \rung did it in the
+   LaTeX deck. These three functions only collect the calls in order; build()
+   below turns them into slides. */
+const SLIDES = [];
+function cover(o){   SLIDES.push({kind: "cover", ...o}); }
+function closing(o){ SLIDES.push({kind: "closing", ...o}); }
+function questions(o){ SLIDES.push({kind: "questions", ...o}); }
+function rung(o){    SLIDES.push(o); }
+/* m`...` keeps backslashes as typed, so maths in deck.js reads like LaTeX:
+   eq: m`\hat y = \theta_0 + \theta_1 x`. In a plain "..." string every
+   backslash would have to be doubled. */
+const m = String.raw;
+
+/* A missing comma in deck.js would otherwise leave a blank page. Keep the
+   first error and show it, with its line, instead of the deck. */
+let deckError = null;
+addEventListener("error", e => {
+  if (!deckError) deckError = {msg: e.message, line: e.lineno, file: e.filename};
+});
+</script>
+<script src="deck.js"></script>
+<script>
+/* The regression plot, drawn twice (plot: in deck.js). The prediction slide
+   labels the axes Input and Output and builds itself up; the Nitrogen slide
+   is the same picture, finished at once (still: true), axes Nitrogen and
+   Yield: the generic idea, then the quadratic yield response curve every
+   agronomy student has seen. Six illustrative points, scattered around
+   4 + 0.045x - 0.00012x² t/ha, and the curve on the slide is the real
+   least-squares quadratic through them, solved here from the normal
+   equations, so what the slide says about fitting is what it does. No point
+   sits between 100 and 150 kg/ha; the new x at 135 is one the model has not
+   seen. */
+function corePlot({x: xlab = "Input", y: ylab = "Output", still = false} = {}){
+  const X0 = 140, X1 = 870, Y0 = 690, Y1 = 130;            /* plot box in strip units */
+  const sx = x => X0 + (X1 - X0) * x / 250;                /* 0..250 kg N/ha */
+  const sy = y => Y0 - (Y0 - Y1) * (y - 3) / 7;            /* 3..10 t/ha     */
+  const xs = [20, 60, 100, 150, 200, 240];
+  const dy = [.55, -.6, .5, -.5, .6, -.45];
+  const ys = xs.map((x, k) => 4 + .045 * x - .00012 * x * x + dy[k]);
+
+  /* least squares for y = t0 + t1 x + t2 x²: solve (XᵀX) θ = Xᵀy, 3x3 */
+  const S = n => xs.reduce((a, x) => a + x ** n, 0);
+  const T = n => xs.reduce((a, x, k) => a + x ** n * ys[k], 0);
+  const A = [[S(0), S(1), S(2), T(0)], [S(1), S(2), S(3), T(1)], [S(2), S(3), S(4), T(2)]];
+  for (let i = 0; i < 3; i++){
+    for (let j = i + 1; j < 3; j++){
+      const m = A[j][i] / A[i][i];
+      for (let c = i; c < 4; c++) A[j][c] -= m * A[i][c];
+    }
+  }
+  const th = [0, 0, 0];
+  for (let i = 2; i >= 0; i--)
+    th[i] = (A[i][3] - (i < 2 ? A[i][2] * th[2] : 0) - (i < 1 ? A[i][1] * th[1] : 0)) / A[i][i];
+  const f = x => th[0] + th[1] * x + th[2] * x * x;
+
+  const P = (x, y) => `${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+  const pts = xs.map((x, k) =>
+    `<circle class="pt" style="--k:${k}" cx="${sx(x).toFixed(1)}" cy="${sy(ys[k]).toFixed(1)}" r="10"/>`).join("");
+  const res = xs.map((x, k) => `<path class="res" d="M${P(x, ys[k])} L${P(x, f(x))}"/>`).join("");
+  let d = "";
+  for (let x = 0; x <= 250; x += 5) d += (x ? "L" : "M") + P(x, f(x));
+  const qx = sx(135), qy = sy(f(135));
+  return `<svg class="plot${still ? "" : " build"}" viewBox="0 0 960 900" aria-label="Regression: points, fitted quadratic, one new point predicted">
+    <path class="ax" d="M${X0} ${Y1 - 30} V${Y0} H${X1 + 30}"/>
+    <text x="${X0}" y="${Y1 - 50}" text-anchor="middle">${ylab}</text>
+    <text x="${X1 + 30}" y="${Y0 + 50}" text-anchor="end">${xlab}</text>
+    ${res}${pts}
+    <path class="fit" pathLength="1" d="${d}"/>
+    <text class="m fl" x="${sx(250) + 16}" y="${sy(f(250)) + 14}">θ</text>
+    <g class="qg">
+      <path class="q" d="M${qx} ${Y0} V${qy} H${X0}"/>
+      <circle class="qp" cx="${qx}" cy="${qy}" r="9"/>
+      <text class="mr" x="${qx}" y="${Y0 + 50}" text-anchor="middle">x</text>
+      <text class="mr" x="${X0 - 22}" y="${qy + 13}" text-anchor="end">ŷ</text>
+    </g>
+  </svg>`;
+}
+
+/* tex(): the subset of LaTeX maths the deck needs, read into spans the
+   stylesheet sets in Pagella. Letters italic; digits, brackets and operator
+   names upright; _ and ^ attach to the atom before them (braces for more than
+   one character); under a \sum or \argmin the subscript goes beneath.
+   Known: Greek by name, \hat \bar, \sum \prod, \argmin \argmax \min \max \exp
+   \log, \frac{a}{b}, \text{words}, \red{term}, \cdot \times \le \ge \ne
+   \approx \to \in \infty \pm \ldots, \, \; \quad. Anything else prints its
+   name so the gap is visible on the slide instead of silently dropped. */
+const GREEK = {alpha:"α",beta:"β",gamma:"γ",delta:"δ",epsilon:"ε",zeta:"ζ",eta:"η",
+  theta:"θ",kappa:"κ",lambda:"λ",mu:"μ",nu:"ν",xi:"ξ",pi:"π",rho:"ρ",sigma:"σ",tau:"τ",
+  phi:"φ",chi:"χ",psi:"ψ",omega:"ω",Gamma:"Γ",Delta:"Δ",Theta:"Θ",Lambda:"Λ",Pi:"Π",
+  Sigma:"Σ",Phi:"Φ",Psi:"Ψ",Omega:"Ω"};
+const BIGOP = {sum:"Σ",prod:"∏",int:"∫"};
+const OPNAME = {argmin:'arg<span class="sp"></span>min',argmax:'arg<span class="sp"></span>max',min:"min",max:"max",exp:"exp",
+  log:"log",ln:"ln",sin:"sin",cos:"cos",softmax:"softmax",E:"E"};
+const REL = {le:"≤",ge:"≥",ne:"≠",approx:"≈",to:"→",in:"∈",equiv:"≡",propto:"∝",sim:"∼"};
+const BIN = {cdot:"·",times:"×",pm:"±"};
+const SYM = {infty:"∞",ldots:"…",dots:"…",cdots:"⋯",partial:"∂",nabla:"∇"};
+function tex(s){
+  s = String(s);
+  let i = 0;
+  const out = [];
+  const esc = c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c] || c);
+  /* the argument after a command, _ or ^: a {group}, a \command or one char */
+  const arg = raw => {
+    while (s[i] === " ") i++;
+    if (s[i] === "{"){
+      let d = 1, j = i + 1;
+      for (; j < s.length && d; j++){ if (s[j] === "{") d++; else if (s[j] === "}") d--; }
+      const inner = s.slice(i + 1, j - 1); i = j;
+      return raw ? inner : tex(inner);
+    }
+    if (s[i] === "\\"){
+      const m = /^\\[A-Za-z]+/.exec(s.slice(i)) || [s.slice(i, i + 2)];
+      i += m[0].length; return raw ? m[0] : tex(m[0]);
+    }
+    const c = s[i++]; return raw ? c : tex(c);
+  };
+  const push = (h, k) => out.push({h, k});
+  const last = () => out[out.length - 1] || (push("", "x"), out[out.length - 1]);
+  while (i < s.length){
+    const c = s[i];
+    if (c === " "){ i++; continue; }
+    if (c === "_" || c === "^"){ i++; const g = arg(); const a = last();
+      if (c === "_") a.sub = g; else a.sup = g; continue; }
+    if (c === "\\"){
+      const m = /^\\([A-Za-z]+|.)/.exec(s.slice(i)); const n = m[1]; i += m[0].length;
+      if (n === "hat" || n === "bar" || n === "tilde"){
+        const g = arg(true);
+        push(`${tex(g)}${{hat:"̂",bar:"̄",tilde:"̃"}[n]}`.normalize("NFC"), "x"); }
+      else if (n === "text") push(`<span class="txt">${esc(arg(true))}</span>`, "x");
+      else if (n === "red") push(`<span class="red">${arg()}</span>`, "x");
+      else if (n === "frac"){ const a = arg(), b = arg();
+        push(`<span class="frac"><span>${a}</span><span>${b}</span></span>`, "x"); }
+      else if (n === "left" || n === "right" || n === "displaystyle") {}
+      else if (n === "," || n === ";" || n === " ") push('<span class="sp"></span>', "s");
+      else if (n === "quad" || n === "qquad") push('<span class="qd"></span>', "s");
+      else if (GREEK[n]) push(/^[A-Z]/.test(n) ? `<span class="up">${GREEK[n]}</span>` : GREEK[n], "x");
+      else if (BIGOP[n]) push(BIGOP[n], "big");
+      else if (OPNAME[n]) push(OPNAME[n], "op");
+      else if (REL[n]) push(REL[n], "rel");
+      else if (BIN[n]) push(BIN[n], "bin");
+      else if (SYM[n]) push(`<span class="up">${SYM[n]}</span>`, "x");
+      else push(`<span class="txt">\\${n}</span>`, "x");
+      continue;
+    }
+    if (/[0-9.]/.test(c)){ const m = /^[0-9.]+/.exec(s.slice(i)); i += m[0].length;
+      push(`<span class="up">${m[0]}</span>`, "x"); continue; }
+    i++;
+    if ("=<>".includes(c)) push(esc(c), "rel");
+    else if ("+-".includes(c)){
+      const p = out[out.length - 1];
+      /* a leading or post-relation minus is a sign, not a binary operator */
+      if (!p || p.k === "rel" || p.k === "open") push(`<span class="up">${c === "-" ? "−" : c}</span>`, "x");
+      else push(c === "-" ? "−" : c, "bin"); }
+    else if ("([".includes(c)) push(`<span class="up">${c}</span>`, "open");
+    else if (")]|,:".includes(c)) push(`<span class="up">${c}</span>`, "x");
+    else push(esc(c), "x");
+  }
+  return out.map(a => {
+    const sub = a.sub ? `<sub>${a.sub}</sub>` : "", sup = a.sup ? `<sup>${a.sup}</sup>` : "";
+    if (a.k === "big" || a.k === "op"){
+      const body = a.k === "big" ? `<span class="sym">${a.h}</span>` : `<span class="op">${a.h}</span>`;
+      return `<span class="lim">${body}${a.sub ? `<span class="lo">${a.sub}</span>` : ""}` +
+             `${a.sup ? `<span class="hi">${a.sup}</span>` : ""}</span>`;
+    }
+    if (a.k === "rel" || a.k === "bin") return `<span class="${a.k}">${a.h}</span>${sub}${sup}`;
+    return `${a.h}${sub}${sup}`;
+  }).join("");
+}
+/* Cap markup, see the .cap comment in the stylesheet: a list is paragraphs,
+   "" is a gap, **lead** goes white, *word* goes red, $...$ is inline maths. */
+const mark = s => String(s).split("$").map((t, k) => k % 2
+  ? `<span class="math">${tex(t)}</span>`
+  : t.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+     .replace(/\*([^*]+)\*/g, '<span class="red">$1</span>')).join("");
+/* A cap is usually one text block (a template literal in deck.js): a blank
+   line starts a new paragraph, two blank lines, or one right after the
+   opening backtick, make the wider gap. A list of strings still works. */
+const blocks = s => {
+  const out = []; let cur = [], blank = 1;
+  for (const l of String(s).split("\n").slice(/^\s*$/.test(String(s).split("\n")[0]) ? 1 : 0)){
+    if (/^\s*$/.test(l)){ if (cur.length){ out.push(cur.join(" ")); cur = []; } blank++; continue; }
+    if (blank >= 2 && !cur.length) out.push("");
+    blank = 0; cur.push(l.trim());
+  }
+  if (cur.length) out.push(cur.join(" "));
+  return out;
+};
+const paras = v => [].concat(v || []).flatMap(p => p.includes("\n") ? blocks(p) : [p]).map(p =>
+  p === "" ? '<p class="gap"></p>' : `<p>${mark(p)}</p>`).join("");
+/* split a line at its first = outside braces, for the align* columns */
+const eqs = v => [].concat(v || []).map(e => {
+  let d = 0, k = -1;
+  for (let j = 0; j < e.length && k < 0; j++){
+    if (e[j] === "{") d++; else if (e[j] === "}") d--;
+    else if (e[j] === "=" && !d) k = j;
+  }
+  return k < 0 ? `<div class="w">${tex(e)}</div>`
+    : `<div class="l">${tex(e.slice(0, k))}</div><div>${tex(e.slice(k))}</div>`;
+}).join("");
+
+
+const COVER = SLIDES.find(r => r.kind === "cover") || {};
+const lines = v => Array.isArray(v) ? v.join("<br>") : (v || "");
+
+const stage = document.getElementById("stage");
+
+/* The furniture every slide carries: the ladder at its own fill, the edge
+   watermark, and the footer. Built per slide so the print stylesheet, which
+   turns each slide into a page, gets it on every page. */
+function furniture(i, n, ladder = true){
+  const f = document.createDocumentFragment();
+  if (ladder){
+    const lad = document.createElement("div");
+    lad.className = "ladder";
+    lad.innerHTML = `<i style="height:${Math.round(640 * (i + 1) / n)}px"></i>`;
+    f.append(lad);
+  }
+  const wm = document.createElement("div");
+  wm.className = "wm"; wm.textContent = COVER.author || "";
+  const foot = document.createElement("div");
+  foot.className = "foot";
+  foot.innerHTML =
+    `<span>${[COVER.author, COVER.title].filter(Boolean).join(" · ")}</span>` +
+    `<span>${i + 1} / ${n}</span>`;
+  f.append(wm, foot);
+  return f;
+}
+
+function qrNode(text, url){
+  const wrap = document.createElement("div");
+  wrap.className = "qr";
+  if (url && window.qrcode){
+    try{
+      const q = qrcode(0, "M"); q.addData(url); q.make();
+      wrap.innerHTML = q.createImgTag(4, 0);
+      return wrap;
+    }catch(e){ /* fall through to the placeholder */ }
+  }
+  wrap.classList.add("ph"); wrap.textContent = "qr";
+  return wrap;
+}
+
+function build(){
+  SLIDES.forEach((r, i) => {
+    const s = document.createElement("section");
+    s.className = "slide";
+
+    if (r.kind === "cover"){
+      s.innerHTML = `<div class="plain">
+        <div class="redrule"></div>
+        <div class="kicker">${r.kicker || ""}</div>
+        <div class="big">${r.title || ""}</div>
+        <div class="byline">${[r.author, r.place].filter(Boolean).join(" &middot; ")}</div>
+      </div>`;
+    } else if (r.kind === "questions"){
+      s.innerHTML = `<div class="qs">
+        <div class="redrule"></div>
+        <div class="title">${r.title || ""}</div>
+        <div class="cols">${(r.cols || []).map(c =>
+          `<div class="c" style="grid-row:span ${1 + Math.max(...(r.cols || []).map(k => [].concat(k.q || []).length))}">` +
+          (c.label ? `<div class="lab">${c.label}</div>` : "") +
+          [].concat(c.q || []).map(q => `<div class="q">${q}</div>`).join("") + `</div>`).join("")}
+        </div>
+      </div>`;
+    } else if (r.kind === "closing"){
+      s.innerHTML = `<div class="plain">
+        <div class="redrule"></div>
+        <div class="big">${r.title || ""}</div>
+        <div class="ask">${lines(r.text)}</div>
+      </div>`;
+    } else {
+      const strip = document.createElement("div");
+      strip.className = "strip";
+      if (r.clip){
+        /* The poster matters more than it looks: printing a <video> with no
+           poster gives a black rectangle, so the PDF handout would carry a
+           hole where the clip is. Same frame, 65KB, and it is also what shows
+           before the clip has buffered. It is the clip's name with .jpg, so
+           deck.js names only the clip. */
+        const poster = r.poster || r.clip.replace(/\.[^.]+$/, ".jpg");
+        strip.innerHTML = `<video src="media/${r.clip}" poster="media/${poster}" muted loop playsinline preload="metadata"></video>`;
+      } else if (r.plot){
+        strip.innerHTML = corePlot(r.plot);
+      }
+      s.appendChild(strip);
+
+      const col = document.createElement("div");
+      col.className = "col";
+      col.innerHTML =
+        (r.scale ? `<div class="scale">${r.scale}</div>` : "") +
+        `<div class="title">${r.title}</div>` +
+        (r.sub ? `<div class="sub">${r.sub}</div>` : "") +
+        `<div class="hr"></div>` +
+        (r.cap ? `<div class="cap">${paras(r.cap)}</div>` : "") +
+        (r.eq ? `<div class="eq">${eqs(r.eq)}</div>` : "");
+      s.appendChild(col);
+
+      if (r.credit){
+        const c = document.createElement("div");
+        c.className = "credit"; c.textContent = r.credit;
+        s.appendChild(c);
+      }
+
+      /* A QR only once a slide has a link. They are decided per slide. */
+      if (r.url){
+        const lab = document.createElement("div");
+        lab.className = "qrlab"; lab.textContent = r.qr;
+        s.appendChild(lab);
+        s.appendChild(qrNode(r.qr, r.url));
+      }
+    }
+    /* The title and the closing slide carry no furniture, which is what
+       beamer's [plain] does to those two frames in the LaTeX build: no
+       footline, and so no ladder either. It also stops the ladder drawing a
+       red line straight through the closing sentence. */
+    if (!r.kind) s.appendChild(furniture(i, SLIDES.length));
+    if (r.kind === "questions") s.appendChild(furniture(i, SLIDES.length, false));
+    stage.appendChild(s);
+  });
+}
+
+let at = 0;
+/* A clip stops on its current frame after a minute, so it does not keep pulling
+   students' eyes while the talk moves on. Coming back to the slide plays it again. */
+const CLIP_MS = 60000;
+let clipTimer = null;
+
+function show(i, push){
+  at = Math.max(0, Math.min(SLIDES.length - 1, i));
+  [...stage.querySelectorAll(".slide")].forEach((s, k) => {
+    const on = k === at;
+    s.classList.toggle("on", on);
+    const v = s.querySelector("video");
+    if (v){ on ? v.play().catch(()=>{}) : v.pause(); }
+  });
+  clearTimeout(clipTimer);
+  clipTimer = setTimeout(() => {
+    document.querySelectorAll("video").forEach(v => v.pause());
+  }, CLIP_MS);
+  if (push !== false) history.replaceState(null, "", "#" + at);
+}
+
+function fit(){
+  const s = Math.min(innerWidth / 1600, innerHeight / 900);
+  const x = Math.round((innerWidth  - 1600 * s) / 2);
+  const y = Math.round((innerHeight -  900 * s) / 2);
+  stage.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
+}
+
+addEventListener("keydown", e => {
+  if (["ArrowRight","ArrowDown"," ","PageDown","n"].includes(e.key)) { show(at+1); e.preventDefault(); }
+  if (["ArrowLeft","ArrowUp","PageUp","p"].includes(e.key))          { show(at-1); e.preventDefault(); }
+  if (e.key === "Home") show(0);
+  if (e.key === "End")  show(SLIDES.length - 1);
+  if (e.key === "f")    document.documentElement.requestFullscreen?.();
+});
+addEventListener("click", () => show(at + 1));
+addEventListener("resize", fit);
+
+/* #7 opens on the eighth slide (counting from #0). Deep links are free here and
+   they make a slide quotable: you can send somebody one rung instead of a whole
+   deck. A reload keeps the hash, so saving deck.js and reloading stays on the
+   slide being edited. */
+function fromHash(){
+  const n = parseInt((location.hash || "").slice(1), 10);
+  return Number.isFinite(n) ? n : 0;
+}
+addEventListener("hashchange", () => show(fromHash(), false));
+
+/* A deck.js error replaces the deck with an error page rather than a blank
+   one. Opened from disk (file://), Chrome hides the message and line from the
+   page and reports only "Script error.", so the page points at the console,
+   which does name the line. Served over http, the line shows here directly. */
+function showError(err){
+  const muted = !err.line;
+  const where = err.msg ? (muted ? "deck.js has an error" : `deck.js, line ${err.line}`)
+                        : "deck.js did not load";
+  const what  = err.msg ? (muted ? "The console names the line: Alt+Cmd+J in Chrome."
+                                 : err.msg.replace(/</g, "&lt;"))
+                        : "Is it next to index.html?";
+  stage.innerHTML = `<section class="slide on"><div class="plain">
+    <div class="redrule"></div>
+    <div class="big">${where}</div>
+    <div class="ask">${what}</div>
+  </div></section>`;
+}
+
+if (deckError || !SLIDES.length){ showError(deckError || {}); fit(); }
+else { build(); fit(); show(fromHash(), false); }
+</script>
+</body>
+</html>

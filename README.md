@@ -3,7 +3,7 @@
 <p align="center"><i>Envisioned, combobulated and polished by Prof. Dr.-Ing. Mark Schutera</i></p>
 
 <p align="center">
-  <a href="#lecture-material">Lecture Material</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#studium-generale">Studium Generale</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#manuals">Manuals</a>
+  <a href="#lecture-material">Lecture Material</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#studium-generale">Studium Generale</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#guest-lectures">Guest Lectures</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#manuals">Manuals</a>
 </p>
 
 <br>
@@ -192,6 +192,30 @@
 |   #  | Unit | Download |
 | :--: | :--- | :-: |
 | Full | Colloquium on the Machine · Lecture Slides | [📄 PDF](https://material.schutera.com/lecturenotes/notes_colloquiumonthemachine/slides/colloquium_on_the_machine.pdf) |
+
+</details>
+
+<br>
+<br>
+
+---
+---
+
+<h1 align="center">Guest Lectures</h1>
+
+<p align="center"><i>Lectures given outside the own courses.</i></p>
+
+<br>
+
+---
+### Agro Artificial Intelligence
+
+<details markdown="1">
+<summary>📑 <b>Lecture Slides</b></summary>
+
+|   #  | Lecture | Open |
+| :--: | :--- | :-: |
+| Full | Agro Artificial Intelligence · Lecture Slides | [🌐 Web](https://material.schutera.com/lecturenotes/notes_agrar/) |
 
 </details>
 
