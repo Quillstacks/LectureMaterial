@@ -1,0 +1,29 @@
+% !TEX root = ../notes_seminararbeit.tex
+\chapter{The Robbins Delta}\index{lunar craters}\index{YOLO}\index{SAM}\index{human in the loop}
+\assignedto{open}
+
+\newthought{Robbins mapped two million craters on the Moon by hand.}
+He did it very well. The few he overlooked are outliers, and outliers
+are what a machine can point to.
+
+\marginnote{%
+  \newthought{Start reading here.}\\
+  Robbins (2019), \textit{A New Global Database of Lunar Impact Craters >1--2~km}\par\medskip
+  \noindent\qrcode[height=1.0cm]{https://doi.org/10.1029/2018JE005592}%
+}
+
+\newthought{Find the craters he did not.} Train a YOLO segmentation
+model on his crater outlines and run SAM~3 zero shot beside it. Every
+detection with no crater of his nearby is a candidate. Build the
+pipeline that lets a person confirm or reject each candidate in
+seconds.
+
+\marginnote{\newthought{You are given} the Robbins database. Check
+first whether it holds rim outlines or only fitted circles.}
+
+\vspace{1.5em}
+
+\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textbf{Question} &
+        Which craters did Robbins miss, and how many? \\
+\end{tabularx}

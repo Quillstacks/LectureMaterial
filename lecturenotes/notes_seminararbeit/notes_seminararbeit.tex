@@ -1,0 +1,118 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Seminararbeit -- one-pagers on seminar paper topics
+% Author: Prof. Dr.-Ing. Mark Schutera
+% Based on Tufte-style layout
+%\makeindex % disabled until the first topics carry \index entries
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% One chapter per topic, one page per chapter. A student reads the page
+% once and knows what the question is, where to start reading, and what
+% the finished paper has to deliver.
+%
+% Adding a topic.
+%   1. Copy chapters/topic_template.tex to chapters/NN_topic.tex.
+%   2. Replace every <...>, delete the banner.
+%   3. \input it below and check that it still fits on one page.
+%
+% The template itself is not \input. To look at it, build
+% template_preview.tex in this folder.
+%
+% Topic spine.
+%   01 Micro Duck Edu           -- WRITTEN, teaching robotics in simulation
+%   02 The Use Case Game         -- PARKED, nobody this year
+%   03 A Sense of Touch for the Amazing Hand -- WRITTEN, Maximilian Vogt: servo current calibrated on an industrial robot
+%   04 The Robbins Delta          -- PARKED, commented out
+%      (Rent a Human parked, Tabellenbuch KI in dropped/)
+%      (Tabellenbuch KI dropped, kept in dropped/)
+%   05 Weight Space Programming on a Robot -- WRITTEN, Johannes: SmolVLA on SO-101, program, merge, stack skills
+%   06 The Rooster                -- WRITTEN, Micro Duck imitates a rooster from video
+%   07 Milking with the Amazing Hand -- PARKED, overlaps with 03 on the Amazing Hand
+%   08 Moon, Mars, and Microgravity on the Desk -- WRITTEN, random positioning machine and vial holder
+%   09 DraCor, the Next Level     -- WRITTEN, skills, FAQs and semantic search
+%   10 A CAD Harness for a Local Model -- WRITTEN, local model designs parts in FreeCAD
+%      (The Invisible Shirt parked, commented out)
+%   11 Reading and Rewriting a Fly Brain -- WRITTEN, language model explains and reprograms a fly circuit
+%   12 Temperature Hurts            -- PARKED, nobody this year
+%   13 Faster Than the Teacher       -- WRITTEN, David Egl: speed-up strategies for demonstrated tasks, in simulation
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass{../sharedAssets/tufte}
+
+%%
+% Book metadata
+\title{Seminararbeit}
+\author[\defaultauthor]{\defaultauthor}
+\publisher[\defaultpublisher]{\defaultpublisher}
+\renewcommand{\notesdir}{notes_seminararbeit}
+
+% Load optional fonts
+\loadoptionalfonts
+
+% Additional packages
+\usepackage{amsmath}
+\usepackage{qrcode}
+\usepackage{soul}
+\usepackage{textcase}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{float}
+% Break long URLs anywhere so links in the narrow Tufte margins wrap
+% instead of running off the side of the page.
+\usepackage{xurl}
+\Urlmuskip=0mu plus 1mu\relax
+
+% One-pagers: let a topic open on any page instead of always on a recto.
+% The shared class hardcodes \LoadClass[a5paper]{tufte-book} and forwards
+% no options, so the flag is set here.
+\makeatletter
+\@openrightfalse
+\makeatother
+
+% Student working on the topic, set right under the chapter title.
+% Topics without a student yet carry \assignedto{open}.
+\newcommand{\assignedto}[1]{\noindent{\small\itshape Assigned to: #1}\par\medskip}
+
+% GPU disclaimer, set right under the assignment on topics that need
+% heavy GPU work (05, 06, 13 as of 2026-12-02).
+\newcommand{\gpunote}{\noindent{\small\itshape Requires a graphics processing unit, GPU. Contact me if you have no access to one.}\par\medskip}
+
+\begin{document}
+
+\makestandardfrontmatter
+\tableofcontents
+
+\makeintroduction{%
+  \newthought{Each topic occupies one page.} The page states the
+  research question, names the source to start from, and describes the
+  work to be done. One topic is assigned to you. Read it first, read
+  the others as well, and then arrange a meeting with me.
+}
+
+\mainmatter
+
+% ----------------------------------------------------------------------
+% Topics, one page each.
+% ----------------------------------------------------------------------
+\input{chapters/01_microduck_edu.tex}
+% \input{chapters/02_usecase_game.tex}  % parked, nobody this year
+\input{chapters/03_pressure_gripper.tex}
+% \input{chapters/04_robbins_delta.tex}  % parked
+% \input{chapters/04_rent_a_human.tex}  % parked
+\input{chapters/05_weight_space_skills.tex}
+\input{chapters/06_rooster.tex}
+% \input{chapters/07_milking_hand.tex}  % parked, overlaps with 03
+\input{chapters/08_rpm_gravity.tex}
+\input{chapters/09_dracor.tex}
+\input{chapters/10_cad_harness.tex}
+% \input{chapters/10_adversarial_tshirt.tex}  % parked
+\input{chapters/11_fly_wsp.tex}
+% \input{chapters/12_temperature_hurts.tex}  % parked, nobody this year
+\input{chapters/13_speedup.tex}
+
+% Enable with the first \cite; an empty citation list makes bibtex fail.
+% \makestandardbackmatter{seminararbeit}
+
+\end{document}

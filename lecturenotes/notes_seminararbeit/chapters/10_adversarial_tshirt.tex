@@ -1,0 +1,28 @@
+% !TEX root = ../project_invisible_shirt.tex
+% Stand-alone project page, built by project_invisible_shirt.tex.
+% Parked from the Seminararbeit script; the margin carries the
+% literature, the code, and the simulation path.
+\chapter{The Invisible Shirt}\index{adversarial example}\index{object detection}\index{camouflage}
+\assignedto{open}
+
+\newthought{A printed pattern can make a person detector look right past you.}
+It has been done, against one detector at a time, on a shirt that wrinkles and moves. Whether one shirt can fool every detector, nobody knows.
+
+\marginnote{%
+  \newthought{Our path.} Hu et al.\ 2023, not Xu: Xu warps the
+  pattern into real video, so every round needs footage. Hu renders
+  the body, so a new detector is a retrain. Take Xu's wrinkle model
+  along. Test held-out detectors on BEDLAM bodies
+  (\url{github.com/PerceivingSystems/bedlam_render}, Unreal Engine~5,
+  not differentiable). Detectors from
+  \url{github.com/ultralytics/ultralytics} and
+  \url{github.com/open-mmlab/mmdetection}.%
+}
+
+\vspace{1.5em}
+
+\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textbf{Question} &
+        How many detectors can one rendered shirt fool, and how
+        often? \\
+\end{tabularx}

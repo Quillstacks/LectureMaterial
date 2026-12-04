@@ -1,0 +1,43 @@
+% Renders chapters/topic_template.tex alone, to check the one-page fit.
+% Keep the preamble in step with notes_seminararbeit.tex.
+\documentclass{../sharedAssets/tufte}
+
+%%
+% Book metadata
+\title{Seminararbeit}
+\author[\defaultauthor]{\defaultauthor}
+\publisher[\defaultpublisher]{\defaultpublisher}
+
+% Load optional fonts
+\loadoptionalfonts
+
+% Additional packages
+\usepackage{amsmath}
+\usepackage{qrcode}
+\usepackage{soul}
+\usepackage{textcase}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{float}
+% Break long URLs anywhere so links in the narrow Tufte margins wrap
+% instead of running off the side of the page.
+\usepackage{xurl}
+\Urlmuskip=0mu plus 1mu\relax
+
+% One-pagers: let a topic open on any page instead of always on a recto.
+% The shared class hardcodes \LoadClass[a5paper]{tufte-book} and forwards
+% no options, so the flag is set here.
+\makeatletter
+\@openrightfalse
+\makeatother
+
+% Student working on the topic, set right under the chapter title.
+% Topics without a student yet carry \assignedto{open}.
+\newcommand{\assignedto}[1]{\noindent{\small\itshape Assigned to: #1}\par\medskip}
+
+\begin{document}
+\mainmatter
+\input{chapters/topic_template.tex}
+\end{document}

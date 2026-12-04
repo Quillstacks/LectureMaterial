@@ -1,0 +1,29 @@
+% !TEX root = ../notes_seminararbeit.tex
+\chapter{Faster Than the Teacher}\index{imitation learning}\index{demonstration}\index{execution speed}\index{SO-101}
+\assignedto{David}
+\gpunote
+
+\newthought{Policies learned from demonstration} move as slowly as their
+teleoperator.
+Several speed-up strategies exist, never compared.
+
+\marginnote{%
+  \newthought{Start reading here.}\\
+  \href{https://arxiv.org/abs/2506.05064}{DemoSpeedup},
+  \href{https://arxiv.org/abs/2506.11948}{SAIL},
+  \href{https://arxiv.org/abs/2512.07371}{ESPADA}, all 2025\par\medskip
+  \noindent\qrcode[height=1.0cm]{https://arxiv.org/abs/2506.11948}%
+}
+
+\newthought{The task} is to compare them on the same tasks, in
+simulation, on the SO-101 arm.
+
+\marginnote{\newthought{Material.} The SO-101 in MuJoCo
+\href{https://github.com/TheRobotStudio/SO-ARM100/tree/main/Simulation/SO101}{here}.}
+
+\vspace{1.5em}
+
+\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textbf{Question} &
+        Which strategy gains most speed for the least loss in success? \\
+\end{tabularx}

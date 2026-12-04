@@ -1,0 +1,35 @@
+% !TEX root = ../notes_seminararbeit.tex
+\chapter{A Sense of Touch for the Amazing Hand}\index{Amazing Hand}\index{servo current}\index{tactile sensing}\index{strain-bounded grasping}
+\assignedto{Maximilian}
+
+\newthought{The Amazing Hand} has no tactile sensors, yet its servo
+readings rise with the force a finger applies.
+Shuto and Vargas grasp fruit without damage from such readings alone,
+but the permitted compression must be set by hand for every crop.
+
+\marginnote{%
+  \newthought{Start reading here.}\\
+  Shuto and Vargas (2026), \textit{Sensorless strain-bounded grasping of
+  fruit}\par\medskip
+  \noindent\qrcode[height=1.0cm]{https://arxiv.org/abs/2608.23983}%
+}
+
+\newthought{The task} is to transfer their controller from a one-servo
+gripper to the multi-finger hand, calibrated with a scale, and to let
+the hand choose the permitted compression itself.
+
+\marginnote{\newthought{Provided} are the hand and a 3D printer.}
+
+\marginnote{\newthought{Material.} The hand
+\href{https://github.com/pollen-robotics/AmazingHand}{here}.
+Dou et al.\ (2026) estimate force on the SO-101 from servo readings,
+paper \href{https://arxiv.org/abs/2607.11734}{here}, project
+\href{https://people.csail.mit.edu/frankzydou/projects/NeuralActuator/}{here}.}
+
+\vspace{1.5em}
+
+\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textbf{Question} &
+        Can the Amazing Hand grasp soft objects of unknown stiffness
+        without damage, using only its servo readings? \\
+\end{tabularx}
