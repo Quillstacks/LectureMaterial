@@ -1,0 +1,35 @@
+% !TEX root = ../notes_seminararbeit.tex
+\chapter{A Touch Label for LeRobot}\index{LeRobot}\index{SO-101}\index{force sensing}\index{touch label}\index{Hugging Face Hub}
+\assignedto{Maximilian}
+
+\newthought{Thousands of SO-101 datasets} on the Hugging Face Hub record
+joint states and video, but none records touch.
+The servo readings in them carry contact information that nobody has
+labelled.
+
+\marginnote{%
+  \newthought{Start reading here.}\\
+  Dou et al.\ (2026), \textit{NeuralActuator}\par\medskip
+  \noindent\qrcode[height=1.0cm]{https://arxiv.org/abs/2607.11734}%
+}
+
+\newthought{The task} is to fit a force sensor to the SO-101, learn to
+infer touch from servo readings against it, and define touch labels and
+categories as a LeRobot feature.
+The labels are then rolled out to existing datasets as pull requests.
+
+\marginnote{\newthought{Material.} LeRobot
+\href{https://github.com/huggingface/lerobot}{here}, its dataset format
+\href{https://huggingface.co/docs/lerobot/lerobot-dataset-v3}{here},
+pull requests on the Hub
+\href{https://huggingface.co/docs/hub/repositories-pull-requests-discussions}{here},
+the SO-101 datasets \href{https://huggingface.co/datasets?other=so101}{here}.
+Shuto and Vargas (2026) \href{https://arxiv.org/abs/2608.23983}{here}.}
+
+\vspace{1.5em}
+
+\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textbf{Question} &
+        How reliably can touch be labelled from servo readings alone,
+        across the SO-101 datasets on the Hub? \\
+\end{tabularx}
