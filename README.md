@@ -48,6 +48,8 @@
 |   #  | Exercise | Download |
 | :--: | :--- | :-: |
 |  00  | Probeklausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_unsupervisedlearning/open_exams/exam_00.pdf) |
+|  01  | Klausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_unsupervisedlearning/open_exams/exam_01.pdf) |
+|  02  | Nachklausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_unsupervisedlearning/open_exams/exam_02.pdf) |
 
 </details>
 <!-- END:lecture:notes_unsupervisedlearning -->
