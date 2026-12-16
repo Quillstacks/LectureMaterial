@@ -43,13 +43,13 @@
 </details>
 
 <details markdown="1">
-<summary>📝 <b>Exercises</b></summary>
+<summary>📝 <b>Exercises and Exams</b></summary>
 
-|   #  | Exercise | Download |
+|   #  | Exercise / Exam | Download |
 | :--: | :--- | :-: |
 |  00  | Probeklausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_unsupervisedlearning/open_exams/exam_00.pdf) |
-|  01  | Klausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_unsupervisedlearning/open_exams/exam_01.pdf) |
-|  02  | Nachklausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_unsupervisedlearning/open_exams/exam_02.pdf) |
+|  01  | Exam 01 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_unsupervisedlearning/open_exams/exam_01.pdf) |
+|  02  | Exam 02 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_unsupervisedlearning/open_exams/exam_02.pdf) |
 
 </details>
 <!-- END:lecture:notes_unsupervisedlearning -->
@@ -78,12 +78,13 @@
 </details>
 
 <details markdown="1">
-<summary>📝 <b>Exercises</b></summary>
+<summary>📝 <b>Exercises and Exams</b></summary>
 
-|   #  | Exercise | Download |
+|   #  | Exercise / Exam | Download |
 | :--: | :--- | :-: |
 |  00  | Probeklausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_numerischemethoden/open_exams/exam_00.pdf) |
-|  01  | Nachklausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_numerischemethoden/open_exams/exam_02.pdf) |
+|  01  | Exam 01 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_numerischemethoden/open_exams/exam_01.pdf) |
+|  02  | Exam 02 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_numerischemethoden/open_exams/exam_02.pdf) |
 
 </details>
 <!-- END:lecture:notes_numerischemethoden -->

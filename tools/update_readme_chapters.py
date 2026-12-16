@@ -8,7 +8,7 @@ extract the human-readable chapter title from the matching
 rewrite the block as a `<details>` dropdown with a 3-column table.
 
 If `lecturenotes/<book>/open_exams/*.pdf` exists, an additional
-"Exercises" `<details>` block is appended. Each exam's title comes
+"Exercises and Exams" `<details>` block is appended. Each exam's title comes
 from an optional sidecar `<stem>.title` file (single line, UTF-8);
 otherwise the stem is humanized.
 
@@ -112,9 +112,9 @@ def build_exercises_block(book_dir: Path, base: str) -> str:
 
     return (
         '<details markdown="1">\n'
-        "<summary>📝 <b>Exercises</b></summary>\n"
+        "<summary>📝 <b>Exercises and Exams</b></summary>\n"
         "\n"
-        "|   #  | Exercise | Download |\n"
+        "|   #  | Exercise / Exam | Download |\n"
         "| :--: | :--- | :-: |\n"
         + "\n".join(rows) + "\n"
         "\n"
