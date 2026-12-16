@@ -83,6 +83,7 @@
 |   #  | Exercise | Download |
 | :--: | :--- | :-: |
 |  00  | Probeklausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_numerischemethoden/open_exams/exam_00.pdf) |
+|  01  | Nachklausur 2026 | [📄 PDF](https://material.schutera.com/lecturenotes/notes_numerischemethoden/open_exams/exam_02.pdf) |
 
 </details>
 <!-- END:lecture:notes_numerischemethoden -->
