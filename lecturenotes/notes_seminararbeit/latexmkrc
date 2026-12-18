@@ -1,0 +1,4 @@
+# No bibtex for now: there is no \cite yet, so bibtex finds no \bibdata
+# and fails the whole build. When \makestandardbackmatter{seminararbeit}
+# is switched on in notes_seminararbeit.tex, set this to 1.
+$bibtex_use = 0;

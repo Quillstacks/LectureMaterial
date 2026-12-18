@@ -2,9 +2,9 @@
 \chapter{A CAD Harness for a Local Model}\index{CAD}\index{harness}\index{local language model}\index{FreeCAD}
 \assignedto{Leon}
 
-\newthought{Large models} design printable parts by writing, checking,
+\newthought{Large models} design parts and components by writing, checking,
 and correcting computer-aided design, CAD, scripts.
-Laptop-sized models mostly fail.
+Laptop-sized models mostly fail. You will help them succeed by designing or extending an existing harness.
 
 \marginnote{%
   \newthought{Start reading here.}\\
@@ -13,15 +13,25 @@ Laptop-sized models mostly fail.
 }
 
 \newthought{The task} is to build a harness that lets a local model
-iterate until its part passes all checks, compare it with a large model,
-and document the setup.
+iterate until its part passes all checks, evaluate it on basic CAD
+tasks with metrics or a CAD benchmark you find and select, and design
+an onboarding and tutorial that shows
+mechanical engineers (with no coding skills) how to use the tool.
+Up front, a good idea is to research current harnesses and how they are evaluated / benchmarked.
 
-\marginnote{\newthought{Provided} are our CAD loop and a 16~GB laptop.
-Gemma~3 \href{https://ollama.com/library/gemma3}{here}.}
+\marginnote{\newthought{Set} is FreeCAD. The model is your choice, as
+long as it runs locally, for example through Ollama
+\href{https://ollama.com/library}{here}.}
+
+\marginnote{\newthought{Harnesses to learn from.} \mbox{text-to-cad}, the most
+starred, \href{https://github.com/earthtojake/text-to-cad}{here}, and
+for FreeCAD the FreeCAD MCP server
+\href{https://github.com/neka-nat/freecad-mcp}{here}.}
+
 
 \vspace{1.5em}
 
 \noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
     \textbf{Question} &
-        How close does a harnessed local model come to a large one? \\
+        How well does a harnessed local model solve basic CAD tasks? \\
 \end{tabularx}

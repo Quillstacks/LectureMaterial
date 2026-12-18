@@ -5,7 +5,7 @@
 \newthought{Thousands of SO-101 datasets} on the Hugging Face Hub record
 joint states and video, but none records touch.
 The servo readings in them carry contact information that nobody has
-labelled.
+labelled (yet).
 
 \marginnote{%
   \newthought{Start reading here.}\\
@@ -16,7 +16,7 @@ labelled.
 \newthought{The task} is to fit a force sensor to the SO-101, learn to
 infer touch from servo readings against it, and define touch labels and
 categories as a LeRobot feature.
-The labels are then rolled out to existing datasets as pull requests.
+The labels are then rolled out to existing datasets as pull requests (you only need to think this through as a pipeline, you don't actually do that yet).
 
 \marginnote{\newthought{Material.} LeRobot
 \href{https://github.com/huggingface/lerobot}{here}, its dataset format
@@ -26,10 +26,12 @@ pull requests on the Hub
 the SO-101 datasets \href{https://huggingface.co/datasets?other=so101}{here}.
 Shuto and Vargas (2026) \href{https://arxiv.org/abs/2608.23983}{here}.}
 
+\marginnote{\newthought{Robot.} If you need a robot to calibrate the sensor, reach out.}
+
 \vspace{1.5em}
 
 \noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
     \textbf{Question} &
         How reliably can touch be labelled from servo readings alone,
-        across the SO-101 datasets on the Hub? \\
+        across the SO-101 datasets on the Hub? A PR of our force sensor into the LeRobot Library and a package to label current LeRobot data.\\
 \end{tabularx}

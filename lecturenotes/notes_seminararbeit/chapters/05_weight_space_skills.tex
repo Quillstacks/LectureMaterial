@@ -5,7 +5,7 @@
 
 \newthought{Weight space programming} lets a language model write a
 network's weights directly, without training.
-It works on small networks; robot policies are untested.
+It works on small networks, some work started on get this working on Robots - you will build a whole system around it.
 
 \marginnote{%
   \newthought{Start reading here.}\\
@@ -14,18 +14,21 @@ It works on small networks; robot policies are untested.
   \noindent\qrcode[height=1.0cm]{https://rikiyat.github.io/blog/weight-space-programming/}%
 }
 
-\newthought{The task} is to program manipulation skills into SmolVLA on
-the SO-101 arm, then merge and stack them until performance collapses.
+\newthought{The task} is to program manipulation skills into a VLA (or an ACT model, you do you) on
+the SO-101 arm, then merge and stack them, while making the VLA accessible by the LLM orchestrator as a skill.
+You start in simulation.
 
 \marginnote{\newthought{Material.} SmolVLA
 \href{https://arxiv.org/abs/2506.01844}{here}, LeRobot
 \href{https://github.com/huggingface/lerobot}{here}, the SO-101
-\href{https://github.com/TheRobotStudio/SO-ARM100}{here}.}
+\href{https://github.com/TheRobotStudio/SO-ARM100}{here}, in MuJoCo
+\href{https://github.com/TheRobotStudio/SO-ARM100/tree/main/Simulation/SO101}{here}, Theta by
+Weight Space Labs \href{https://github.com/weightspacelabs/theta}{here}.}
 
 \vspace{1.5em}
 
 \noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
     \textbf{Question} &
         What success rate do programmed skills reach, alone, merged,
-        and stacked? \\
+        and stacked? How does such a system need to look like, to enable Zero-Shot Generalization and Transfer to Low-Latency Regimes work. \\
 \end{tabularx}

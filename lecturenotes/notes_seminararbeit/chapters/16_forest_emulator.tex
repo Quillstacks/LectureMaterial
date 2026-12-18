@@ -1,0 +1,32 @@
+% !TEX root = ../notes_seminararbeit.tex
+\chapter{A Forest in Fast Forward}\index{forest simulation}\index{iLand}\index{emulator}\index{climate scenario}
+\assignedto{open}
+
+\newthought{Forest models} such as iLand simulate every tree, its
+growth, and its disturbances by fire, wind, and bark beetles, over
+centuries of climate.
+They are accurate, and too slow to run every scenario we would like to
+ask about.
+
+\marginnote{%
+  \newthought{Start reading here.}\\
+  Rammer and Seidl (2019), \textit{A scalable model of vegetation
+  transitions using deep neural networks}\par\medskip
+  \noindent\qrcode[height=1.0cm]{https://doi.org/10.1111/2041-210X.13171}%
+}
+
+\newthought{The task} is to run iLand under several climate scenarios,
+learn an emulator from its output, and compare both on scenarios the
+emulator has not seen.
+
+\marginnote{\newthought{Material.} iLand
+\href{https://github.com/edfm-tum/iland-model}{here}, its documentation
+\href{https://iland-model.org}{here}.}
+
+\vspace{1.5em}
+
+\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textbf{Question} &
+        How many years ahead does the emulator stay close to iLand, and
+        how much faster is it? \\
+\end{tabularx}
