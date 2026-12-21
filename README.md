@@ -272,10 +272,11 @@
 
 <br>
 
+<!-- External GPU hidden. To restore: remove this wrapper and turn the BEGIN and END lines back into HTML comments.
 ---
 ### External GPU
 
-<!-- BEGIN:lecture:notes_egpu -->
+BEGIN:lecture:notes_egpu
 <details markdown="1">
 <summary>📖 <b>Field Manual</b></summary>
 
@@ -285,10 +286,11 @@
 |  01  | Quickstart | [📄 PDF](https://material.schutera.com/lecturenotes/notes_egpu/chapter_pdfs/01_quickstart.pdf) |
 
 </details>
-<!-- END:lecture:notes_egpu -->
+END:lecture:notes_egpu
 
 <br>
 
+-->
 ---
 ### Moneypenny
 
